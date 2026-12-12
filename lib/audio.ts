@@ -1,3 +1,5 @@
+import { readNum } from './storage';
+
 const FREQ = [262, 294, 330, 392, 440, 523, 587, 659, 784];
 
 /** Small Web Audio helper. Must be unlocked by a user gesture (call unlock() on Start). */
@@ -15,6 +17,8 @@ export class AudioKit {
 
   private play(freq: number, type: OscillatorType, dur: number, peak: number) {
     if (this.muted || !this.ctx) return;
+    const vol = Math.max(0, Math.min(1, readNum('pulse.sfx') ?? 0.8));
+    peak = (peak * vol) / 0.8;
     const t = this.ctx.currentTime;
     const o = this.ctx.createOscillator();
     const g = this.ctx.createGain();

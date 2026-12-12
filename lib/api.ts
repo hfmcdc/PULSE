@@ -21,9 +21,9 @@ export type ServerState =
   | { status: 'error'; message: string }
   | { status: 'ok'; data: SubmitResponse };
 
-export async function api<T>(path: string, opts: { token?: string | null; body?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, opts: { token?: string | null; body?: unknown; method?: string } = {}): Promise<T> {
   const res = await fetch(path, {
-    method: opts.body ? 'POST' : 'GET',
+    method: opts.method ?? (opts.body ? 'POST' : 'GET'),
     headers: { 'content-type': 'application/json', ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}) },
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });

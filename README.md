@@ -17,6 +17,12 @@ firebase deploy --only firestore
 4. In Firestore > TTL, the `runLogs.expireAt` rule is created by the deploy. Indexes take a few minutes to build.
 5. Authentication > Settings > Authorized domains: add your Vercel domain.
 
+## Before public launch
+
+- Edit `lib/site.ts` and set a real `CONTACT_EMAIL`. Have the Privacy and Terms pages reviewed for your country.
+- Redeploy the Firestore indexes after pulling this version: `firebase deploy --only firestore` (the account-deletion query needs the new `entries.uid` index).
+- Optional: upgrade Firebase to the Blaze plan with a budget alert, then add a TTL policy on `runLogs.expireAt` to auto-delete run logs after 30 days.
+
 ## Run it
 
 ```bash

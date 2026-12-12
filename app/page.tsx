@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BestBadge } from '@/components/BestBadge';
 import { GameGlyph, HOVER_CLASS, HUE_CLASS } from '@/components/GameGlyph';
+import { Footer } from '@/components/Footer';
 import { TopNav } from '@/components/TopNav';
 import { GAMES } from '@/lib/games/registry';
 
@@ -35,6 +36,7 @@ export default function Home() {
       <p className="max-w-[62ch] py-12 text-sm text-t3">
         Local build. Scores are saved on this device only. Accounts, ranks, XP, streaks and leaderboards arrive when the server is connected.
       </p>
+      <Footer />
     </main>
   );
 }

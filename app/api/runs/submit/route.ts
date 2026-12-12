@@ -108,7 +108,7 @@ export async function POST(req: Request) {
         achievements: [...have, ...unlocked],
       }, { merge: true });
 
-      const entry = (score: number) => ({ displayName, level: lv.level, score, rating: res.rating, achievedAt: nowTs, runId });
+      const entry = (score: number) => ({ uid: caller.uid, displayName, level: lv.level, score, rating: res.rating, achievedAt: nowTs, runId });
       const eligible = !caller.anon && counts;
       if (eligible && isPb) tx.set(db.doc(`leaderboards/${game}/entries/${caller.uid}`), entry(res.score));
       if (eligible && isPb && GAMES.every((g) => played[g.id] > 0)) tx.set(db.doc(`leaderboards/global/entries/${caller.uid}`), entry(totalRating));

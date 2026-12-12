@@ -12,6 +12,7 @@ export function TopNav() {
         <Link href="/daily" className={link}>Daily</Link>
         <Link href="/leaderboards" className={link}>Ranks</Link>
         <Link href="/profile" className={link}>Profile</Link>
+        <Link href="/settings" className={link}>Settings</Link>
         <Link href="/fair-play" className={link}>Fair play</Link>
         <AccountMenu />
       </div>
