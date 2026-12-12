@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { DURATION_MS, MIN_RANK_ACCURACY, speedEngine, text } from '@/lib/games/speed/engine';
-import type { RunInput } from '@/lib/games/types';
-import { Countdown, Intro, Result, Shell } from './ui';
+import type { Mode, RunInput } from '@/lib/games/types';
+import { Countdown, Intro, Result, ServerPanel, Shell } from './ui';
 import { sleep, useGame } from './useGame';
 
 type Phase = 'intro' | 'countdown' | 'playing' | 'result';
 
-export default function SpeedGame() {
-  const { meta, best, muted, toggleMute, audio, record } = useGame('speed');
+export default function SpeedGame({ mode = 'ranked' }: { mode?: Mode }) {
+  const { meta, best, muted, toggleMute, audio, record, begin, submit, server } = useGame('speed', mode);
   const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);
   const [typed, setTyped] = useState('');
@@ -55,7 +55,8 @@ export default function SpeedGame() {
   async function start() {
     audio.current.unlock();
     const id = ++runId.current;
-    seed.current = crypto.randomUUID(); // server-issued in production
+    seed.current = await begin();
+    if (id !== runId.current) return;
     target.current = text(seed.current);
     inputs.current = []; buf.current = ''; t0.current = 0;
     setTyped(''); setLeft(DURATION_MS); setStarted(false); setPhase('countdown');
@@ -66,6 +67,7 @@ export default function SpeedGame() {
 
   function finish() {
     const res = speedEngine.replay(seed.current, inputs.current);
+    void submit(inputs.current);
     const ranked = res.valid && !res.flags.includes('unranked_accuracy');
     const delta = record(res.score, ranked);
     setOut({ score: res.score, rating: res.rating, accuracy: res.summary.accuracy ?? 0, errors: res.summary.errors ?? 0, ranked, delta });
@@ -105,7 +107,7 @@ export default function SpeedGame() {
       )}
       {phase === 'result' && out && (
         <Result label="Net words per minute" big={String(out.score)} unit="WPM" delta={out.ranked ? out.delta : { text: `Accuracy under ${MIN_RANK_ACCURACY}%. Not ranked, not saved.`, tone: 'text-t2' }}
-          facts={[{ value: out.rating, label: 'Speed rating' }, { value: `${out.accuracy}%`, label: 'Accuracy' }, { value: out.errors, label: 'Uncorrected errors' }]} onAgain={start} />
+          facts={[{ value: out.rating, label: 'Speed rating' }, { value: `${out.accuracy}%`, label: 'Accuracy' }, { value: out.errors, label: 'Uncorrected errors' }]} onAgain={start} extra={<ServerPanel s={server} />} />
       )}
     </Shell>
   );

@@ -1,15 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { DURATION_MS, logicEngine, puzzle } from '@/lib/games/logic/engine';
-import type { RunInput } from '@/lib/games/types';
+import type { Mode, RunInput } from '@/lib/games/types';
 import { btnSecondary, Countdown, Intro, Result, Shell } from './ui';
 import { sleep, useGame } from './useGame';
 
 type Phase = 'intro' | 'countdown' | 'playing' | 'result';
 interface Run { seed: string; inputs: RunInput[]; t0: number; n: number; over: boolean }
 
-export default function LogicGame() {
-  const { meta, best, muted, toggleMute, audio, record } = useGame('logic');
+export default function LogicGame({ mode = 'ranked' }: { mode?: Mode }) {
+  const { meta, best, muted, toggleMute, audio, record, begin, submit, server } = useGame('logic', mode);
   const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);
   const [n, setN] = useState(0);
@@ -54,7 +54,8 @@ export default function LogicGame() {
   async function start() {
     audio.current.unlock();
     const id = ++runId.current;
-    const seed = crypto.randomUUID(); // server-issued in production
+    const seed = await begin();
+    if (id !== runId.current) return;
     run.current = { seed, inputs: [], t0: 0, n: 0, over: false };
     setN(0); setScore(0); setLeft(DURATION_MS); setPhase('countdown');
     for (let k = 3; k > 0; k--) { setCount(k); await sleep(700); if (id !== runId.current) return; }
@@ -71,6 +72,7 @@ export default function LogicGame() {
     const r = run.current!;
     r.over = true;
     const res = logicEngine.replay(r.seed, r.inputs);
+    void submit(r.inputs);
     const delta = record(res.score, res.valid);
     setOut({ score: res.score, rating: res.rating, solved: res.summary.solved ?? 0, accuracy: res.summary.accuracy ?? 0, tier: res.summary.tier ?? 1, delta });
     setPhase('result');
@@ -106,7 +108,7 @@ export default function LogicGame() {
       )}
       {phase === 'result' && out && (
         <Result label="Points in 90 seconds" big={String(out.score)} unit="points" delta={out.delta}
-          facts={[{ value: out.rating, label: 'Logic rating' }, { value: out.solved, label: 'Solved' }, { value: `${out.accuracy}%`, label: 'Accuracy' }, { value: out.tier, label: 'Top tier' }]} onAgain={start} />
+          facts={[{ value: out.rating, label: 'Logic rating' }, { value: out.solved, label: 'Solved' }, { value: `${out.accuracy}%`, label: 'Accuracy' }, { value: out.tier, label: 'Top tier' }]} onAgain={start} extra={<ServerPanel s={server} />} />
       )}
     </Shell>
   );

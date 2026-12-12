@@ -4,6 +4,19 @@ Five short skill challenges, one rating. Next.js (App Router), TypeScript, Tailw
 
 **Status: all five games playable, local only.** Reflex, Memory, Logic, Speed and Strategy each have a tested deterministic engine and a full UI (instructions, countdown, play, result, personal best). Profile shows records and your PULSE rating. Fair Play page included. Not built yet: Firebase accounts, server-side score verification, XP, streaks, achievements, daily challenge and leaderboards (Phases 3 and 4).
 
+## Firebase setup (one time)
+
+1. Fill `.env.local` (see `.env.example`). `FIREBASE_SERVICE_ACCOUNT_JSON` and `RUN_SEED_SECRET` are secret.
+2. Firebase console: Authentication > enable Anonymous, Google, Email/Password. Firestore: create in production mode.
+3. Deploy the security rules and indexes (needs `npm i -g firebase-tools`, then `firebase login`):
+
+```bash
+firebase deploy --only firestore
+```
+
+4. In Firestore > TTL, the `runLogs.expireAt` rule is created by the deploy. Indexes take a few minutes to build.
+5. Authentication > Settings > Authorized domains: add your Vercel domain.
+
 ## Run it
 
 ```bash

@@ -1,16 +1,16 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { TRIALS, delays, reflexEngine } from '@/lib/games/reflex/engine';
-import type { RunInput } from '@/lib/games/types';
-import { Countdown, Intro, Result, Shell } from './ui';
+import type { Mode, RunInput } from '@/lib/games/types';
+import { Countdown, Intro, Result, ServerPanel, Shell } from './ui';
 import { sleep, useGame } from './useGame';
 
 type Phase = 'intro' | 'countdown' | 'playing' | 'result';
 type Stage = 'wait' | 'go' | 'feedback';
 interface Run { seed: string; d: number[]; inputs: RunInput[]; t0: number; trial: number; falses: number; go: boolean; stimT: number; busy: boolean; timer: ReturnType<typeof setTimeout> | null }
 
-export default function ReflexGame() {
-  const { meta, best, muted, toggleMute, audio, record } = useGame('reflex');
+export default function ReflexGame({ mode = 'ranked' }: { mode?: Mode }) {
+  const { meta, best, muted, toggleMute, audio, record, begin, submit, server } = useGame('reflex', mode);
   const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);
   const [stage, setStage] = useState<Stage>('wait');
@@ -85,7 +85,8 @@ export default function ReflexGame() {
   async function start() {
     audio.current.unlock();
     const id = ++runId.current;
-    const seed = crypto.randomUUID(); // server-issued in production
+    const seed = await begin();
+    if (id !== runId.current) return;
     run.current = { seed, d: delays(seed), inputs: [], t0: 0, trial: 0, falses: 0, go: false, stimT: 0, busy: true, timer: null };
     times.current = [];
     setTrial(0); setPhase('countdown');
@@ -98,6 +99,7 @@ export default function ReflexGame() {
   function finish() {
     const r = run.current!;
     const res = reflexEngine.replay(r.seed, r.inputs);
+    void submit(r.inputs);
     const delta = record(res.score, res.valid);
     setOut({ score: res.score, rating: res.rating, best: res.summary.best ?? 0, worst: res.summary.worst ?? 0, times: [...times.current], delta });
     setPhase('result');
@@ -129,7 +131,7 @@ export default function ReflexGame() {
       {phase === 'result' && out && (
         <Result label="Average reaction time" big={String(out.score)} unit="ms" delta={out.delta}
           facts={[{ value: out.rating, label: 'Reflex rating' }, { value: out.best, label: 'Fastest, ms' }, { value: out.worst, label: 'Slowest, ms' }]}
-          note={`Trials: ${out.times.join(', ')} ms`} onAgain={start} />
+          note={`Trials: ${out.times.join(', ')} ms`} onAgain={start} extra={<ServerPanel s={server} />} />
       )}
     </Shell>
   );

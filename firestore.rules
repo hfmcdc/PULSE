@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A player can read their own data. The only client write is to their own settings.
+    // XP, ratings, streaks, runs, stats and leaderboards are written by the server only.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings'])
+        && request.resource.data.settings is map;
+      match /{sub=**} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Public leaderboards are readable by anyone and writable by no one.
+    match /leaderboards/{board}/entries/{entry} {
+      allow read: if true;
+    }
+
+    // Everything else, including runSessions and runLogs, is server-only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

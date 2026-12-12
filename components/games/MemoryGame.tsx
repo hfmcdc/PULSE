@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { AudioKit } from '@/lib/audio';
+import { ServerPanel } from './ui';
+import { useGame } from './useGame';
 import { MAX_LEN, START_LEN, memoryEngine } from '@/lib/games/memory/engine';
-import type { RunInput } from '@/lib/games/types';
+import type { Mode, RunInput } from '@/lib/games/types';
 
 type Phase = 'intro' | 'countdown' | 'playing' | 'result';
 interface Run { seed: string; seq: number[]; inputs: RunInput[]; t0: number; len: number; pos: number; over: boolean }
@@ -16,7 +18,8 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 
-export default function MemoryGame() {
+export default function MemoryGame({ mode = 'ranked' }: { mode?: Mode }) {
+  const net = useGame('memory', mode);
   const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);
   const [status, setStatus] = useState<'Watch' | 'Repeat'>('Watch');
@@ -73,8 +76,8 @@ export default function MemoryGame() {
   async function start() {
     audio.current.unlock();
     const id = ++runId.current;
-    // In production the server issues the seed (POST /api/runs/start).
-    const seed = crypto.randomUUID();
+    const seed = await net.begin();
+    if (id !== runId.current) return;
     run.current = { seed, seq: memoryEngine.sequence(seed), inputs: [], t0: 0, len: START_LEN, pos: 0, over: false };
     setOutcome(null);
     setPhase('countdown');
@@ -91,7 +94,8 @@ export default function MemoryGame() {
   function finish() {
     const r = run.current;
     if (!r) return;
-    const res = memoryEngine.replay(r.seed, r.inputs); // the server will run this same function
+    const res = memoryEngine.replay(r.seed, r.inputs);
+    void net.submit(r.inputs); // the server replays the same inputs and decides the official score
     const prev = best;
     if (res.valid && res.score > 0 && (prev === null || res.score > prev)) {
       write(PB_KEY, String(res.score));
@@ -234,6 +238,7 @@ export default function MemoryGame() {
             <div><b className="block font-mono text-[22px] font-medium text-t1">{outcome.rating}</b>Memory rating</div>
             <div><b className="block font-mono text-[22px] font-medium text-t1">{outcome.avgGap || '-'}</b>Avg tap gap, ms</div>
           </div>
+          <ServerPanel s={net.server} />
           <div className="flex flex-wrap gap-3">
             <button autoFocus onClick={start} className={`${btn} bg-signal text-ink-950 hover:bg-[#d4ff66]`}>Play again</button>
             <Link href="/" className={`${btn} text-t2 hover:bg-ink-800 hover:text-t1`}>Back to games</Link>

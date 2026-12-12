@@ -1,19 +1,24 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '@/components/AuthProvider';
+import { api, type ServerState, type SubmitResponse } from '@/lib/api';
 import { AudioKit } from '@/lib/audio';
 import { bestKey, getGame } from '@/lib/games/registry';
-import type { GameId } from '@/lib/games/types';
+import type { GameId, Mode, RunInput } from '@/lib/games/types';
 import { readNum, readStr, writeStr } from '@/lib/storage';
 
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
-export function useGame(id: GameId) {
+export function useGame(id: GameId, mode: Mode = 'ranked') {
   const meta = getGame(id)!;
+  const auth = useAuth();
   const [best, setBest] = useState<number | null>(null);
   const [muted, setMuted] = useState(false);
+  const [server, setServer] = useState<ServerState>({ status: 'idle' });
   const bestRef = useRef<number | null>(null);
   const audio = useRef<AudioKit>(new AudioKit());
+  const sessionId = useRef<string | null>(null);
 
   useEffect(() => {
     const b = readNum(bestKey(id));
@@ -31,7 +36,36 @@ export function useGame(id: GameId) {
     writeStr('pulse.muted', m ? '1' : '0');
   };
 
-  /** Saves a personal best when the result is valid and better. Returns text for the result screen. */
+  /** Asks the server for a seed. If the server is unreachable the game still works locally. */
+  async function begin(): Promise<string> {
+    sessionId.current = null;
+    setServer({ status: 'idle' });
+    try {
+      const token = await auth.getToken();
+      if (!token) return crypto.randomUUID();
+      const r = await api<{ sessionId: string; seed: string }>('/api/runs/start', { token, body: { game: id, mode } });
+      sessionId.current = r.sessionId;
+      return r.seed;
+    } catch (e) {
+      setServer({ status: 'error', message: (e as Error).message });
+      return crypto.randomUUID();
+    }
+  }
+
+  /** Sends the recorded inputs. The server replays them and decides the score, XP and rank. */
+  async function submit(inputs: RunInput[]) {
+    if (!sessionId.current) { setServer((s) => (s.status === 'error' ? s : { status: 'offline' })); return; }
+    setServer({ status: 'pending' });
+    try {
+      const token = await auth.getToken();
+      const data = await api<SubmitResponse>('/api/runs/submit', { token, body: { sessionId: sessionId.current, inputs } });
+      setServer({ status: 'ok', data });
+    } catch (e) {
+      setServer({ status: 'error', message: (e as Error).message });
+    }
+  }
+
+  /** Saves a personal best on this device when the result is valid and better. */
   const record = (score: number, valid: boolean) => {
     const prev = bestRef.current;
     const better = prev === null || (meta.lowerIsBetter ? score < prev : score > prev);
@@ -46,5 +80,5 @@ export function useGame(id: GameId) {
     return { text: `Your best is ${fmt(prev)} ${meta.unit}.`, tone: 'text-t2' };
   };
 
-  return { meta, best, muted, toggleMute, audio, record };
+  return { meta, best, muted, toggleMute, audio, record, begin, submit, server };
 }

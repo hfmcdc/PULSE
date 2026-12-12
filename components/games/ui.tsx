@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import type { ServerState } from '@/lib/api';
 
 export const btn = 'inline-flex h-11 items-center justify-center rounded px-5 font-semibold transition-colors duration-100';
 export const btnPrimary = `${btn} bg-signal text-ink-950 hover:bg-[#d4ff66]`;
@@ -39,9 +40,9 @@ export function Countdown({ n }: { n: number }) {
   return <div className="grid place-items-center py-24" aria-live="assertive"><span className="font-mono text-[96px] leading-none">{n}</span></div>;
 }
 
-export function Result({ label, big, unit, delta, facts, onAgain, note }: {
+export function Result({ label, big, unit, delta, facts, onAgain, note, extra }: {
   label: string; big: string; unit: string; delta: { text: string; tone: string };
-  facts: { value: string | number; label: string }[]; onAgain: () => void; note?: string;
+  facts: { value: string | number; label: string }[]; onAgain: () => void; note?: string; extra?: ReactNode;
 }) {
   return (
     <section className="mx-auto my-6 max-w-[560px] rounded border border-line bg-ink-900 p-6">
@@ -54,10 +55,44 @@ export function Result({ label, big, unit, delta, facts, onAgain, note }: {
         {facts.map((f) => (<div key={f.label}><b className="block font-mono text-[22px] font-medium text-t1">{f.value}</b>{f.label}</div>))}
       </div>
       {note && <p className="mb-4 text-sm text-t3">{note}</p>}
+      {extra}
       <div className="flex flex-wrap gap-3">
         <button autoFocus onClick={onAgain} className={btnPrimary}>Play again</button>
         <Link href="/" className={btnGhost}>Back to games</Link>
       </div>
     </section>
+  );
+}
+
+const ERRORS: Record<string, string> = {
+  daily_already_played: "You already played today's daily challenge. This run is practice only.",
+  not_todays_game: "This is not today's daily game. This run is practice only.",
+  replay_invalid: 'This run could not be verified, so it was not counted.',
+  session_expired: 'This run took too long to submit and was not counted.',
+  rate_limited: 'Too many runs in a short time. Wait a moment.',
+};
+
+export function ServerPanel({ s }: { s: ServerState }) {
+  if (s.status === 'idle') return null;
+  const box = 'mb-5 rounded border border-line bg-ink-800 p-4 text-sm';
+  if (s.status === 'pending') return <div className={`${box} text-t2`} aria-live="polite">Verifying your run with the server...</div>;
+  if (s.status === 'offline') return <div className={`${box} text-t2`}>Saved on this device only. The server was not reachable.</div>;
+  if (s.status === 'error') return <div className={`${box} text-t2`}>{ERRORS[s.message] ?? 'Could not reach the server. Your score is saved on this device.'}</div>;
+  const d = s.data;
+  const board = d.rank ? (d.rank.board.startsWith('daily-') ? 'daily' : d.rank.board) : '';
+  return (
+    <div className={`${box} space-y-1.5`} aria-live="polite">
+      {d.status === 'flagged' && <p className="text-t2">This run was held for review and is not counted on leaderboards.</p>}
+      {d.status === 'verified' && d.xp.total > 0 && (
+        <p className="text-t1"><span className="font-mono">+{d.xp.total} XP</span><span className="text-t2">. Level {d.level.after}{d.level.after > d.level.before ? ', level up' : `, ${d.level.toNext} XP to next`}.</span></p>
+      )}
+      {d.status === 'verified' && d.xp.total === 0 && d.unranked && <p className="text-t2">Accuracy was too low to count. No XP.</p>}
+      {d.status === 'verified' && d.streak.current > 0 && <p className="text-t2">Streak: {d.streak.current} day{d.streak.current > 1 ? 's' : ''}.</p>}
+      {d.rank && d.rank.eligible && <p className="text-t1">Rank <span className="font-mono">#{d.rank.position}</span> on the {board} leaderboard.</p>}
+      {d.rank && !d.rank.eligible && (
+        <p className="text-t2">You would rank <span className="font-mono text-t1">#{d.rank.position}</span> on the {board} leaderboard. <a href="/sign-in" className="text-signal underline">Create an account</a> to appear on it.</p>
+      )}
+      {d.unlocked.length > 0 && <p className="text-t1">Unlocked: {d.unlocked.map((a) => a.name).join(', ')}.</p>}
+    </div>
   );
 }

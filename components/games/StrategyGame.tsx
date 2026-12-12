@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { DURATION_MS, PICKS, SIZE, grid, pointsFor, sameLine, strategyEngine, type Cell } from '@/lib/games/strategy/engine';
-import type { RunInput } from '@/lib/games/types';
-import { Countdown, Intro, Result, Shell } from './ui';
+import type { Mode, RunInput } from '@/lib/games/types';
+import { Countdown, Intro, Result, ServerPanel, Shell } from './ui';
 import { sleep, useGame } from './useGame';
 
 type Phase = 'intro' | 'countdown' | 'playing' | 'result';
 
-export default function StrategyGame() {
-  const { meta, best, muted, toggleMute, audio, record } = useGame('strategy');
+export default function StrategyGame({ mode = 'ranked' }: { mode?: Mode }) {
+  const { meta, best, muted, toggleMute, audio, record, begin, submit, server } = useGame('strategy', mode);
   const [phase, setPhase] = useState<Phase>('intro');
   const [count, setCount] = useState(3);
   const [cells, setCells] = useState<Cell[]>([]);
@@ -39,7 +39,8 @@ export default function StrategyGame() {
   async function start() {
     audio.current.unlock();
     const id = ++runId.current;
-    seed.current = crypto.randomUUID(); // server-issued in production
+    seed.current = await begin();
+    if (id !== runId.current) return;
     setCells(grid(seed.current));
     inputs.current = []; over.current = false;
     setPicks([]); setLeft(DURATION_MS); setPhase('countdown');
@@ -55,6 +56,7 @@ export default function StrategyGame() {
 
   function finish() {
     const res = strategyEngine.replay(seed.current, inputs.current);
+    void submit(inputs.current);
     const delta = record(res.score, res.valid);
     setOut({ score: res.score, rating: res.rating, points: res.summary.points ?? 0, optimal: res.summary.optimal ?? 0, delta });
     setPhase('result');
@@ -96,7 +98,7 @@ export default function StrategyGame() {
       )}
       {phase === 'result' && out && (
         <Result label="Of the best possible score" big={out.score.toFixed(1)} unit="%" delta={out.delta}
-          facts={[{ value: out.rating, label: 'Strategy rating' }, { value: out.points, label: 'Your points' }, { value: out.optimal, label: 'Best possible' }]} onAgain={start} />
+          facts={[{ value: out.rating, label: 'Strategy rating' }, { value: out.points, label: 'Your points' }, { value: out.optimal, label: 'Best possible' }]} onAgain={start} extra={<ServerPanel s={server} />} />
       )}
     </Shell>
   );
