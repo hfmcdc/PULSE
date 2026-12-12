@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DURATION_MS, logicEngine, puzzle } from '@/lib/games/logic/engine';
 import type { Mode, RunInput } from '@/lib/games/types';
-import { btnSecondary, Countdown, Intro, Result, Shell } from './ui';
+import { btnSecondary, Countdown, Intro, Result, ServerPanel, Shell } from './ui';
 import { sleep, useGame } from './useGame';
 
 type Phase = 'intro' | 'countdown' | 'playing' | 'result';
