@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BestBadge } from '@/components/BestBadge';
 import { Footer } from '@/components/Footer';
+import { InstallApp } from '@/components/InstallApp';
 import { GameGlyph, HOVER_CLASS, HUE_CLASS } from '@/components/GameGlyph';
 import { TopNav } from '@/components/TopNav';
 import { GAMES } from '@/lib/games/registry';
@@ -18,6 +19,7 @@ export default function Home() {
       <a href="#games" className="hidden h-11 items-center rounded bg-signal px-5 font-semibold text-ink-950 transition-colors duration-100 hover:bg-[#d4ff66] sm:inline-flex">
         Play now
       </a>
+      <InstallApp className="mb-4 sm:mt-4" />
 
       <ul id="games" className="mt-2 border-t border-line sm:mt-16">
         {GAMES.map((g, i) => (

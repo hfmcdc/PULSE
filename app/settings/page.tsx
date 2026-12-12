@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { Footer } from '@/components/Footer';
+import { InstallApp } from '@/components/InstallApp';
 import { TopNav } from '@/components/TopNav';
 import { btnPrimary, btnSecondary } from '@/components/games/ui';
 import { api } from '@/lib/api';
@@ -66,6 +67,7 @@ export default function Settings() {
       <TopNav />
       <h1 className="mb-8 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">Settings</h1>
       <div className="max-w-[560px]">
+        <InstallApp className="mb-6" />
         <section className={card}>
           <h2 className={h}>Sound</h2>
           <label className="mt-4 flex items-center justify-between text-sm text-t2"><span>Sound effects</span>
