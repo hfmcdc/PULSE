@@ -2,10 +2,12 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
+import { BadgeShare } from '@/components/BadgeShare';
 import { Footer } from '@/components/Footer';
 import { GameGlyph, HUE_CLASS } from '@/components/GameGlyph';
 import { TopNav } from '@/components/TopNav';
 import { api } from '@/lib/api';
+import { badgeInfo, badgeUrl } from '@/lib/badges';
 import { GAMES, bestKey, getGame } from '@/lib/games/registry';
 import { ACHIEVEMENTS } from '@/lib/server/achievements';
 import { levelFromXp } from '@/lib/server/progress';
@@ -34,6 +36,8 @@ export default function Profile() {
   const [local, setLocal] = useState<Record<string, number | null>>({});
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
 
+  const [sharing, setSharing] = useState(false);
+
   useEffect(() => { setLocal(Object.fromEntries(GAMES.map((g) => [g.id, readNum(bestKey(g.id))]))); }, []);
   useEffect(() => {
     if (!ready) return;
@@ -44,6 +48,7 @@ export default function Profile() {
   const u = data?.user ?? null;
   const lv = levelFromXp(u?.totalXP ?? 0);
   const have = new Set(u?.achievements ?? []);
+  const latest = u?.achievements.at(-1) ?? null;
   const bestOf = (id: string) => data?.stats[id]?.best ?? local[id] ?? null;
   const ratingOf = (id: string, g = getGame(id)!) => (data?.stats[id]?.bestRating ?? (bestOf(id) == null ? null : g.ratingFor(bestOf(id) as number)));
   const ratings = GAMES.map((g) => ratingOf(g.id, g));
@@ -92,15 +97,22 @@ export default function Profile() {
         })}
       </ul>
 
-      <h2 className="mb-2 font-display text-xl font-bold sm:mb-3 sm:text-2xl">Achievements <span className="font-sans text-base font-normal text-t2">{have.size} of {ACHIEVEMENTS.length}</span></h2>
-      <ul className="mb-10 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {ACHIEVEMENTS.map((a) => (
-          <li key={a.id} className={`rounded border p-3 ${have.has(a.id) ? 'border-signal/60 bg-ink-900' : 'border-line bg-ink-950'}`}>
-            <div className={`text-sm font-semibold ${have.has(a.id) ? 'text-t1' : 'text-t3'}`}>{a.name}</div>
-            <div className="text-xs text-t2">{a.requirement}</div>
-          </li>
-        ))}
-      </ul>
+      <div className="mb-2 flex items-baseline justify-between gap-4 sm:mb-3">
+        <h2 className="font-display text-xl font-bold sm:text-2xl">Achievements <span className="font-sans text-base font-normal text-t2">{have.size} of {ACHIEVEMENTS.length}</span></h2>
+        <Link href="/profile/badges" className="rounded border border-line px-4 py-2 text-sm font-semibold">More</Link>
+      </div>
+      {latest ? (
+        <button type="button" onClick={() => setSharing(true)} className="mb-10 flex w-full items-center gap-4 rounded border border-line bg-ink-900 p-4 text-left sm:max-w-md">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={badgeUrl(latest)} alt="" className="w-32 shrink-0 sm:w-40" />
+          <span>
+            <span className="block text-sm text-t2">Latest badge</span>
+            <span className="block font-display text-xl font-bold">{badgeInfo(latest).name}</span>
+            <span className="mt-1 block text-sm text-signal">Tap to share</span>
+          </span>
+        </button>
+      ) : <p className="mb-10 text-t2">{state === 'loading' ? 'Loading your badges.' : 'No badges to show yet. Finish a ranked run to get your first.'}</p>}
+      {sharing && latest && <BadgeShare id={latest} player={u?.displayName ?? 'A player'} onClose={() => setSharing(false)} />}
 
       <h2 className="mb-2 font-display text-xl font-bold sm:mb-3 sm:text-2xl">Recent runs</h2>
       {data?.recent?.length ? (
