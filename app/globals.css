@@ -11,3 +11,13 @@ body { @apply bg-ink-950 text-t1 font-sans antialiased; min-height: 100vh; }
 }
 @keyframes rise { from { transform: scaleY(0.1); opacity: 0; } }
 .logo-bar { transform-box: fill-box; transform-origin: bottom; animation: rise 0.4s cubic-bezier(0.2, 0, 0, 1) both; }
+
+/* Mobile and touch polish */
+html { -webkit-tap-highlight-color: transparent; }
+a, button, [role='tab'] { touch-action: manipulation; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.97); } }
+main { animation: pageIn 0.24s cubic-bezier(0.2, 0, 0, 1) both; }
+.row-in { animation: rowIn 0.32s cubic-bezier(0.2, 0, 0, 1) both; }
+.pop-in { animation: pop 0.24s cubic-bezier(0.2, 0, 0, 1) both; }

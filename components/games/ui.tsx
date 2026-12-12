@@ -3,17 +3,17 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { ServerState } from '@/lib/api';
 
-export const btn = 'inline-flex h-11 items-center justify-center rounded px-5 font-semibold transition-colors duration-100';
+export const btn = 'inline-flex h-10 items-center justify-center rounded px-4 text-sm font-semibold transition-[background-color,transform] duration-100 active:scale-[0.97] sm:h-11 sm:px-5 sm:text-base motion-reduce:active:scale-100';
 export const btnPrimary = `${btn} bg-signal text-ink-950 hover:bg-[#d4ff66]`;
 export const btnGhost = `${btn} text-t2 hover:bg-ink-800 hover:text-t1`;
 export const btnSecondary = `${btn} border border-line bg-ink-800 text-t1 hover:bg-ink-700`;
 
 export function Shell({ name, hue, muted, onMute, children }: { name: string; hue: string; muted: boolean; onMute: () => void; children: ReactNode }) {
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center justify-between gap-3 py-3.5">
+    <main className="mx-auto max-w-[1100px] px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:px-5">
+      <div className="flex items-center justify-between gap-2 py-2 sm:gap-3 sm:py-3.5">
         <Link href="/" className={btnGhost}>Exit</Link>
-        <span className={`font-display text-lg font-bold tracking-[0.06em] ${hue}`}>{name}</span>
+        <span className={`font-display text-sm font-bold tracking-[0.08em] sm:text-lg sm:tracking-[0.06em] ${hue}`}>{name}</span>
         <button onClick={onMute} aria-pressed={muted} className={btnGhost}>{muted ? 'Sound off' : 'Sound on'}</button>
       </div>
       {children}
@@ -23,8 +23,8 @@ export function Shell({ name, hue, muted, onMute, children }: { name: string; hu
 
 export function Intro({ title, blurb, steps, best, unit, onStart }: { title: string; blurb: string; steps: string[]; best: number | null; unit: string; onStart: () => void }) {
   return (
-    <section className="mx-auto my-6 max-w-[560px] rounded border border-line bg-ink-900 p-6">
-      <h1 className="mb-3 font-display text-3xl font-bold leading-tight">{title}</h1>
+    <section className="pop-in mx-auto my-4 max-w-[560px] rounded border border-line bg-ink-900 p-5 sm:my-6 sm:p-6">
+      <h1 className="mb-2 font-display text-2xl font-bold leading-tight sm:mb-3 sm:text-3xl">{title}</h1>
       <p className="text-t2">{blurb}</p>
       <ol className="my-4 list-decimal space-y-1.5 pl-5 text-t2">{steps.map((s) => <li key={s}>{s}</li>)}</ol>
       <div className="mb-1 mt-5 flex justify-between text-sm text-t2">
@@ -37,7 +37,7 @@ export function Intro({ title, blurb, steps, best, unit, onStart }: { title: str
 }
 
 export function Countdown({ n }: { n: number }) {
-  return <div className="grid place-items-center py-24" aria-live="assertive"><span className="font-mono text-[96px] leading-none">{n}</span></div>;
+  return <div className="grid place-items-center py-20 sm:py-24" aria-live="assertive"><span className="font-mono text-[72px] leading-none sm:text-[96px]">{n}</span></div>;
 }
 
 export function Result({ label, big, unit, delta, facts, onAgain, note, extra }: {
@@ -45,9 +45,9 @@ export function Result({ label, big, unit, delta, facts, onAgain, note, extra }:
   facts: { value: string | number; label: string }[]; onAgain: () => void; note?: string; extra?: ReactNode;
 }) {
   return (
-    <section className="mx-auto my-6 max-w-[560px] rounded border border-line bg-ink-900 p-6">
+    <section className="pop-in mx-auto my-4 max-w-[560px] rounded border border-line bg-ink-900 p-5 sm:my-6 sm:p-6">
       <div className="text-sm text-t2">{label}</div>
-      <div className="my-2 font-mono text-[clamp(64px,15vw,104px)] font-medium leading-none tracking-tight">
+      <div className="my-2 font-mono text-[clamp(56px,16vw,104px)] font-medium leading-none tracking-tight">
         {big}<span className="ml-2 text-[0.28em] tracking-normal text-t2">{unit}</span>
       </div>
       <div className={`font-mono text-[15px] ${delta.tone}`}>{delta.text}</div>

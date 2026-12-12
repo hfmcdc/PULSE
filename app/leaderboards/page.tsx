@@ -42,13 +42,13 @@ export default function Leaderboards() {
   const unit = tab === 'global' ? 'rating' : (getGame(tab === 'daily' ? dailyGame ?? '' : tab)?.unit ?? '');
 
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-16">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-16">
       <TopNav />
-      <h1 className="mb-6 mt-10 font-display text-5xl font-bold leading-none">Leaderboards</h1>
+      <h1 className="mb-6 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">Leaderboards</h1>
       <div role="tablist" className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((t) => (
           <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors duration-100 ${tab === t.id ? 'border-b-2 border-signal text-t1' : 'text-t2 hover:text-t1'}`}>{t.label}</button>
+            className={`whitespace-nowrap px-3 py-3 text-sm font-semibold transition-colors sm:px-4 duration-100 ${tab === t.id ? 'border-b-2 border-signal text-t1' : 'text-t2 hover:text-t1'}`}>{t.label}</button>
         ))}
       </div>
       {!configured && <p className="text-t2">Leaderboards need the server to be connected.</p>}

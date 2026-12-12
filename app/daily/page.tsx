@@ -35,17 +35,17 @@ export default function DailyPage() {
 
   const g = d ? getGame(d.game) : null;
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-16">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-16">
       <TopNav />
-      <h1 className="mb-2 mt-10 font-display text-5xl font-bold leading-none">Daily challenge</h1>
+      <h1 className="mb-2 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">Daily challenge</h1>
       <p className="mb-8 max-w-[56ch] text-t2">One game a day, the same challenge for everyone, one ranked attempt. Resets at midnight UTC.</p>
       {!configured && <p className="text-t2">The daily challenge needs the server to be connected.</p>}
       {err && <p className="text-t2">{err}</p>}
       {d && g && (
-        <section className="max-w-[560px] rounded border border-line bg-ink-900 p-6">
+        <section className="pop-in max-w-[560px] rounded border border-line bg-ink-900 p-5 sm:p-6">
           <div className="flex items-center gap-4">
             <GameGlyph id={g.id} className={`h-10 w-10 ${HUE_CLASS[g.id]}`} />
-            <div><div className="text-sm text-t2">Today</div><div className="font-display text-4xl font-bold leading-none">{g.name}</div></div>
+            <div><div className="text-sm text-t2">Today</div><div className="font-display text-3xl font-bold leading-none sm:text-4xl">{g.name}</div></div>
           </div>
           <p className="mt-3 text-t2">{g.measure}</p>
           <p className="mt-4 text-sm text-t2">Resets in <span className="font-mono text-t1">{left}</span></p>

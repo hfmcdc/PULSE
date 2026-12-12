@@ -51,39 +51,40 @@ export default function Profile() {
   const total = ratings.reduce<number>((a, r) => a + (r ?? 0), 0);
 
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-8">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-8">
       <TopNav />
-      <h1 className="mb-2 mt-10 font-display text-5xl font-bold leading-none">{u?.displayName ?? 'Your records'}</h1>
+      <h1 className="mb-2 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">{u?.displayName ?? 'Your records'}</h1>
+      <Link href="/settings" className="mb-4 inline-block text-sm text-t2 underline md:hidden">Settings</Link>
       {state === 'error' && <p className="mb-6 text-t2">Showing records saved on this device. {configured ? 'The server could not be reached.' : 'The server is not connected.'}</p>}
       {data?.anonymous && <p className="mb-6 text-t2">You are a guest. <Link href="/sign-in" className="text-signal underline">Create an account</Link> to appear on leaderboards. Your progress is kept.</p>}
 
-      <div className="mb-8 grid gap-4 md:grid-cols-3">
-        <div className="rounded border border-line bg-ink-900 p-5">
+      <div className="mb-6 grid grid-cols-3 gap-2 sm:mb-8 sm:gap-4">
+        <div className="rounded border border-line bg-ink-900 p-3 sm:p-5">
           <div className="text-sm text-t2">Level</div>
-          <div className="font-mono text-5xl font-medium">{lv.level}</div>
+          <div className="font-mono text-3xl font-medium sm:text-5xl">{lv.level}</div>
           <div className="mt-3 h-1 overflow-hidden rounded-sm bg-ink-700"><div className="h-full bg-signal" style={{ width: `${(lv.into / (lv.into + lv.toNext)) * 100}%` }} /></div>
           <div className="mt-2 text-xs text-t2">{lv.toNext} XP to level {lv.level + 1}</div>
         </div>
-        <div className="rounded border border-line bg-ink-900 p-5">
+        <div className="rounded border border-line bg-ink-900 p-3 sm:p-5">
           <div className="text-sm text-t2">PULSE rating</div>
-          <div className="font-mono text-5xl font-medium">{complete ? total : '-'}<span className="ml-1 text-base text-t2">/ 5000</span></div>
-          {!complete && <div className="mt-2 text-xs text-t2">Play all five games to get your rating.</div>}
+          <div className="font-mono text-3xl font-medium sm:text-5xl">{complete ? total : '-'}<span className="ml-1 hidden text-base text-t2 sm:inline">/ 5000</span></div>
+          {!complete && <div className="mt-2 hidden text-xs text-t2 sm:block">Play all five games to get your rating.</div>}
         </div>
-        <div className="rounded border border-line bg-ink-900 p-5">
+        <div className="rounded border border-line bg-ink-900 p-3 sm:p-5">
           <div className="text-sm text-t2">Streak</div>
-          <div className="font-mono text-5xl font-medium">{u?.streak.current ?? 0}<span className="ml-1 text-base text-t2">days</span></div>
+          <div className="font-mono text-3xl font-medium sm:text-5xl">{u?.streak.current ?? 0}<span className="ml-1 hidden text-base text-t2 sm:inline">days</span></div>
           <div className="mt-2 text-xs text-t2">Longest: {u?.streak.longest ?? 0} days</div>
         </div>
       </div>
 
-      <h2 className="mb-3 font-display text-2xl font-bold">Personal records</h2>
+      <h2 className="mb-2 font-display text-xl font-bold sm:mb-3 sm:text-2xl">Personal records</h2>
       <ul className="mb-10 border-t border-line">
         {GAMES.map((g) => {
           const b = bestOf(g.id);
           return (
             <li key={g.id} className="grid grid-cols-[32px_1fr_auto_auto] items-center gap-x-4 border-b border-line px-2 py-3">
               <GameGlyph id={g.id} className={`h-6 w-6 ${HUE_CLASS[g.id]}`} />
-              <span className="font-display text-xl font-bold">{g.name}</span>
+              <span className="font-display text-base font-bold sm:text-xl">{g.name}</span>
               <span className="hidden sm:block"><Spark values={data?.stats[g.id]?.recentScores ?? []} className={HUE_CLASS[g.id]} /></span>
               <span className="text-right font-mono">{b == null ? <span className="text-t3">Not played</span> : `${fmt(b)} ${g.unit}`}</span>
             </li>
@@ -91,7 +92,7 @@ export default function Profile() {
         })}
       </ul>
 
-      <h2 className="mb-3 font-display text-2xl font-bold">Achievements <span className="font-sans text-base font-normal text-t2">{have.size} of {ACHIEVEMENTS.length}</span></h2>
+      <h2 className="mb-2 font-display text-xl font-bold sm:mb-3 sm:text-2xl">Achievements <span className="font-sans text-base font-normal text-t2">{have.size} of {ACHIEVEMENTS.length}</span></h2>
       <ul className="mb-10 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {ACHIEVEMENTS.map((a) => (
           <li key={a.id} className={`rounded border p-3 ${have.has(a.id) ? 'border-signal/60 bg-ink-900' : 'border-line bg-ink-950'}`}>
@@ -101,7 +102,7 @@ export default function Profile() {
         ))}
       </ul>
 
-      <h2 className="mb-3 font-display text-2xl font-bold">Recent runs</h2>
+      <h2 className="mb-2 font-display text-xl font-bold sm:mb-3 sm:text-2xl">Recent runs</h2>
       {data?.recent?.length ? (
         <ul className="mb-10 border-t border-line">
           {data.recent.map((r) => {

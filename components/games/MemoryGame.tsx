@@ -163,21 +163,21 @@ export default function MemoryGame({ mode = 'ranked' }: { mode?: Mode }) {
     return { text: `${prev - score} short of your best (${prev}).`, tone: 'text-t2' };
   })();
 
-  const btn = 'inline-flex h-11 items-center rounded px-5 font-semibold transition-colors duration-100';
+  const btn = 'inline-flex h-10 items-center rounded px-4 text-sm font-semibold transition-[background-color,transform] duration-100 active:scale-[0.97] sm:h-11 sm:px-5 sm:text-base motion-reduce:active:scale-100';
 
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
-      <div className="flex items-center justify-between gap-3 py-3.5">
+    <main className="mx-auto max-w-[1100px] px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:px-5">
+      <div className="flex items-center justify-between gap-2 py-2 sm:gap-3 sm:py-3.5">
         <Link href="/" className={`${btn} text-t2 hover:bg-ink-800 hover:text-t1`}>Exit</Link>
-        <span className="font-display text-lg font-bold tracking-[0.06em] text-memory">MEMORY</span>
+        <span className="font-display text-sm font-bold tracking-[0.08em] text-memory sm:text-lg sm:tracking-[0.06em]">MEMORY</span>
         <button onClick={toggleMute} aria-pressed={muted} className={`${btn} text-t2 hover:bg-ink-800 hover:text-t1`}>
           {muted ? 'Sound off' : 'Sound on'}
         </button>
       </div>
 
       {phase === 'intro' && (
-        <section className="mx-auto my-6 max-w-[560px] rounded border border-line bg-ink-900 p-6">
-          <h1 className="mb-3 font-display text-3xl font-bold leading-tight">Repeat the sequence</h1>
+        <section className="pop-in mx-auto my-4 max-w-[560px] rounded border border-line bg-ink-900 p-5 sm:my-6 sm:p-6">
+          <h1 className="mb-2 font-display text-2xl font-bold leading-tight sm:mb-3 sm:text-3xl">Repeat the sequence</h1>
           <p className="text-t2">Watch the cells light up, then tap them in the same order. Each round adds one step. One mistake ends the run.</p>
           <ol className="my-4 list-decimal space-y-1.5 pl-5 text-t2">
             <li>Watch the sequence. It starts at 3 steps.</li>
@@ -194,7 +194,7 @@ export default function MemoryGame({ mode = 'ranked' }: { mode?: Mode }) {
 
       {phase === 'countdown' && (
         <div className="grid place-items-center py-24" aria-live="assertive">
-          <span className="font-mono text-[96px] leading-none">{count}</span>
+          <span className="font-mono text-[72px] leading-none sm:text-[96px]">{count}</span>
         </div>
       )}
 
@@ -228,9 +228,9 @@ export default function MemoryGame({ mode = 'ranked' }: { mode?: Mode }) {
       )}
 
       {phase === 'result' && outcome && delta && (
-        <section className="mx-auto my-6 max-w-[560px] rounded border border-line bg-ink-900 p-6">
+        <section className="pop-in mx-auto my-4 max-w-[560px] rounded border border-line bg-ink-900 p-5 sm:my-6 sm:p-6">
           <div className="text-sm text-t2">Longest sequence</div>
-          <div className="my-2 font-mono text-[clamp(72px,16vw,112px)] font-medium leading-none tracking-tight">
+          <div className="my-2 font-mono text-[clamp(56px,16vw,112px)] font-medium leading-none tracking-tight">
             {outcome.score}<span className="ml-2 text-[0.28em] tracking-normal text-t2">steps</span>
           </div>
           <div className={`font-mono text-[15px] ${delta.tone}`}>{delta.text}</div>

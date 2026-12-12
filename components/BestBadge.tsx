@@ -8,11 +8,11 @@ export function BestBadge({ id }: { id: GameId }) {
   const [best, setBest] = useState<number | null>(null);
   useEffect(() => setBest(readNum(bestKey(id))), [id]);
   const g = getGame(id)!;
-  if (best === null) return <span className="text-sm text-t2">Play</span>;
+  if (best === null) return <span className="text-xs text-t2 sm:text-sm">Play</span>;
   return (
     <span className="text-right">
-      <span className="block font-mono text-sm text-t1">{Number.isInteger(best) ? best : best.toFixed(1)} {g.unit}</span>
-      <span className="block text-sm text-t2">Play</span>
+      <span className="block font-mono text-xs text-t1 sm:text-sm">{Number.isInteger(best) ? best : best.toFixed(1)} {g.unit}</span>
+      <span className="block text-xs text-t2 sm:text-sm">Play</span>
     </span>
   );
 }

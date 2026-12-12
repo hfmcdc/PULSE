@@ -62,9 +62,9 @@ export default function Settings() {
   }
 
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-16">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-16">
       <TopNav />
-      <h1 className="mb-8 mt-10 font-display text-5xl font-bold leading-none">Settings</h1>
+      <h1 className="mb-8 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">Settings</h1>
       <div className="max-w-[560px]">
         <section className={card}>
           <h2 className={h}>Sound</h2>

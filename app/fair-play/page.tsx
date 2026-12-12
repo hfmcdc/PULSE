@@ -5,10 +5,10 @@ export const metadata = { title: 'Fair play | PULSE' };
 export default function FairPlay() {
   const h = 'mb-2 mt-10 font-display text-2xl font-bold';
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-20">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-20">
       <TopNav />
       <article className="max-w-[62ch]">
-        <h1 className="mb-4 mt-10 font-display text-5xl font-bold leading-none">Fair play</h1>
+        <h1 className="mb-4 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">Fair play</h1>
         <p className="text-t2">Rankings are only worth something if the scores behind them are honest. This is how PULSE keeps them that way.</p>
 
         <h2 className={h}>Every run uses a seed</h2>

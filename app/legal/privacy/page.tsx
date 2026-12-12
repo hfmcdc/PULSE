@@ -8,10 +8,10 @@ export default function Privacy() {
   const h = 'mb-2 mt-9 font-display text-2xl font-bold';
   const p = 'text-t2';
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-8">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-8">
       <TopNav />
       <article className="max-w-[66ch]">
-        <h1 className="mb-2 mt-10 font-display text-5xl font-bold leading-none">Privacy</h1>
+        <h1 className="mb-2 mt-5 font-display text-3xl sm:mt-10 sm:text-5xl font-bold leading-none">Privacy</h1>
         <p className="text-sm text-t3">Last updated {LEGAL_UPDATED}</p>
 
         <h2 className={h}>What PULSE collects</h2>

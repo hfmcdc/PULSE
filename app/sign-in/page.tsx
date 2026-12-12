@@ -22,10 +22,10 @@ export default function SignIn() {
   const input = 'h-11 w-full rounded border border-line bg-ink-800 px-3 text-base text-t1';
 
   return (
-    <main className="mx-auto max-w-[1100px] px-5 pb-16">
+    <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-16">
       <TopNav />
       <div className="mx-auto mt-8 max-w-[420px]">
-        <h1 className="font-display text-4xl font-bold leading-tight">{mode === 'signup' ? 'Create your account' : 'Sign in'}</h1>
+        <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{mode === 'signup' ? 'Create your account' : 'Sign in'}</h1>
         <p className="mb-6 mt-2 text-t2">
           {user?.isAnonymous && mode === 'signup' ? 'Your guest progress, XP and records are kept when you create an account.' : 'Accounts appear on the public leaderboards.'}
         </p>
