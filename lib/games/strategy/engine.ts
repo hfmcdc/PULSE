@@ -1,9 +1,9 @@
 import { rngFromSeed } from '../rng';
 import type { EngineResult, GameEngine, RunInput } from '../types';
 
-export const SIZE = 5;
+export const SIZE = 6;
 export const PICKS = 7;
-export const DURATION_MS = 60000;
+export const DURATION_MS = 45000;
 const bad = (flag: string): EngineResult => ({ valid: false, score: 0, rating: 0, summary: {}, flags: [flag] });
 
 /** v = points. d = doubler: the NEXT pick is worth double (including negatives). */
@@ -14,8 +14,8 @@ export function grid(seed: string): Cell[] {
   const cells: Cell[] = Array.from({ length: SIZE * SIZE }, () => ({ v: 1 + (r() % 9), d: false }));
   const idx = Array.from({ length: SIZE * SIZE }, (_, i) => i);
   for (let i = idx.length - 1; i > 0; i--) { const j = r() % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-  idx.slice(0, 3).forEach((c) => { cells[c] = { v: -(2 + (r() % 4)), d: false }; });
-  idx.slice(3, 5).forEach((c) => { cells[c] = { v: 1 + (r() % 4), d: true }; });
+  idx.slice(0, 8).forEach((c) => { cells[c] = { v: -(2 + (r() % 4)), d: false }; });
+  idx.slice(8, 12).forEach((c) => { cells[c] = { v: 1 + (r() % 4), d: true }; });
   return cells;
 }
 
@@ -28,7 +28,7 @@ export function pointsFor(cells: Cell[], picks: number[]): number {
 }
 
 const cache = new Map<string, number>();
-/** Exhaustive search: about 6.5 million paths, well under a second. */
+/** Searches every path, skipping those that can no longer beat the best one found. */
 export function optimum(cells: Cell[], key?: string): number {
   if (key && cache.has(key)) return cache.get(key)!;
   const n = SIZE * SIZE;
@@ -39,8 +39,12 @@ export function optimum(cells: Cell[], key?: string): number {
     return out;
   });
   let best = -Infinity;
+  // top[k] = the most that k more cells could add if none of them were doubled.
+  const top = [0];
+  cells.map((c) => c.v).sort((a, b) => b - a).slice(0, PICKS).forEach((v) => top.push(top[top.length - 1] + Math.max(0, v)));
   const dfs = (last: number, depth: number, total: number, mult: number) => {
     if (depth === PICKS) { if (total > best) best = total; return; }
+    if (total + 2 * top[PICKS - depth] <= best) return;
     const cand = last < 0 ? Array.from({ length: n }, (_, i) => i) : lines[last];
     for (const c of cand) {
       if (used[c]) continue;
@@ -59,7 +63,7 @@ export const ratingFor = (pct: number) => Math.max(0, Math.min(1000, Math.round(
 
 export const strategyEngine: GameEngine = {
   id: 'strategy',
-  version: 1,
+  version: 2,
   replay(seed: string, inputs: RunInput[]): EngineResult {
     const cells = grid(seed);
     const picks: number[] = [];

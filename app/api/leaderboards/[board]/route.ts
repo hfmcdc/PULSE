@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase/admin';
 import { dailyGame, utcDay } from '@/lib/server/daily';
 import { HttpError, fail, verify } from '@/lib/server/http';
-import { getGame } from '@/lib/games/registry';
+import { boardPath, getGame } from '@/lib/games/registry';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ export async function GET(req: Request, { params }: { params: { board: string } 
       lower = g.lowerIsBetter;
     }
     const db = adminDb();
-    const col = db.collection(`leaderboards/${board}/entries`);
+    const col = db.collection(boardPath(board));
     const snap = await col.orderBy('score', lower ? 'asc' : 'desc').orderBy('achievedAt', 'asc').limit(100).get();
     const rows = snap.docs.map((d, i) => ({ rank: i + 1, uid: d.id, name: d.get('displayName'), level: d.get('level'), score: d.get('score') }));
 

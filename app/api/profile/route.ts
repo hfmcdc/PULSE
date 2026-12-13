@@ -6,7 +6,7 @@ import { HttpError, fail, rateLimit, verify } from '@/lib/server/http';
 import { validateName } from '@/lib/server/moderation';
 import { plain } from '@/lib/server/plain';
 import { utcDay } from '@/lib/server/daily';
-import { GAMES } from '@/lib/games/registry';
+import { GAMES, boardPath } from '@/lib/games/registry';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,7 +29,8 @@ export async function GET(req: Request) {
         streak: u.streak ?? { current: 0, longest: 0, lastDay: null }, runs: u.runs ?? 0, dailiesDone: u.dailiesDone ?? 0,
         achievements: u.achievements ?? [], played: u.played ?? {},
       } : null,
-      stats: Object.fromEntries(stats.docs.map((d) => [d.id, d.data()])),
+      // Hides a Strategy best from before the game got harder.
+      stats: Object.fromEntries(stats.docs.map((d) => [d.id, d.id === 'strategy' && d.get('v') !== 2 ? { ...d.data(), best: undefined, bestRating: undefined } : d.data()])),
       recent: runs.docs.map((d) => ({ id: d.id, ...d.data() })),
     }));
   } catch (e) {
@@ -51,7 +52,7 @@ export async function PATCH(req: Request) {
     // Keep existing leaderboard rows in sync.
     const boards = ['global', ...GAMES.map((g) => g.id), `daily-${utcDay()}`];
     await Promise.all(boards.map(async (b) => {
-      const ref = db.doc(`leaderboards/${b}/entries/${c.uid}`);
+      const ref = db.doc(`${boardPath(b)}/${c.uid}`);
       if ((await ref.get()).exists) await ref.update({ displayName: v.name });
     }));
     return NextResponse.json({ displayName: v.name });

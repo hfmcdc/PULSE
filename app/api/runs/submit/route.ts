@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase/admin';
 import { ACHIEVEMENTS, achievementName, type Ctx } from '@/lib/server/achievements';
 import { ENGINES } from '@/lib/server/engines';
 import { HttpError, fail, rateLimit, verify } from '@/lib/server/http';
 import { levelFromXp, nextStreak, xpFor, type Streak } from '@/lib/server/progress';
-import { GAMES, getGame } from '@/lib/games/registry';
+import { GAMES, boardPath, getGame } from '@/lib/games/registry';
 import type { GameId, Mode } from '@/lib/games/types';
 
 export const runtime = 'nodejs';
@@ -62,7 +62,10 @@ export async function POST(req: Request) {
       const unranked = res.flags.includes('unranked_accuracy');
       const counts = mode !== 'practice' && !flagged && !unranked;
 
-      const prevBest: number | null = st.best ?? null;
+      // A best or rating earned under older rules of a game no longer counts.
+      const version = ENGINES[game].version;
+      const stale = (st.v ?? 1) !== version;
+      const prevBest: number | null = stale ? null : st.best ?? null;
       const better = prevBest === null || (meta.lowerIsBetter ? res.score < prevBest : res.score > prevBest);
       const isPb = counts && better && (meta.lowerIsBetter || res.score > 0);
 
@@ -76,6 +79,7 @@ export async function POST(req: Request) {
       const lv = levelFromXp(totalXP);
       const prevLevel = levelFromXp(u.totalXP ?? 0).level;
       const ratings: Record<GameId, number> = { ...zeroRatings(), ...(u.ratings ?? {}) };
+      if (stale) ratings[game] = 0;
       if (isPb) ratings[game] = Math.max(ratings[game], res.rating);
       const totalRating = GAMES.reduce((a, g) => a + ratings[g.id], 0);
       const played: Record<GameId, number> = { ...zeroRatings(), ...(u.played ?? {}) };
@@ -98,6 +102,8 @@ export async function POST(req: Request) {
       });
       tx.set(db.doc(`runLogs/${runId}`), { uid: caller.uid, game, seed: sd.seed, inputs: body.inputs, expireAt: Timestamp.fromMillis(now + 30 * 86_400_000) });
       tx.set(statsRef, {
+        v: version,
+        ...(stale && !isPb ? { best: FieldValue.delete(), bestRating: FieldValue.delete(), bestAt: FieldValue.delete() } : {}),
         ...(isPb ? { best: res.score, bestRating: res.rating, bestAt: nowTs } : {}),
         plays: (st.plays ?? 0) + 1,
         ...(counts ? { recentScores: [...(st.recentScores ?? []), res.score].slice(-20), todayKey: day, todayRuns: todayRuns + 1 } : {}),
@@ -110,7 +116,7 @@ export async function POST(req: Request) {
 
       const entry = (score: number) => ({ uid: caller.uid, displayName, level: lv.level, score, rating: res.rating, achievedAt: nowTs, runId });
       const eligible = !caller.anon && counts;
-      if (eligible && isPb) tx.set(db.doc(`leaderboards/${game}/entries/${caller.uid}`), entry(res.score));
+      if (eligible && isPb) tx.set(db.doc(`${boardPath(game)}/${caller.uid}`), entry(res.score));
       if (eligible && isPb && GAMES.every((g) => played[g.id] > 0)) tx.set(db.doc(`leaderboards/global/entries/${caller.uid}`), entry(totalRating));
       if (eligible && mode === 'daily') tx.set(db.doc(`leaderboards/daily-${day}/entries/${caller.uid}`), entry(res.score));
 
@@ -128,7 +134,7 @@ export async function POST(req: Request) {
     let rank: { board: string; position: number; eligible: boolean } | null = null;
     if (out.mode !== 'practice' && out.status === 'verified' && !out.unranked) {
       const board = out.mode === 'daily' ? `daily-${out.day}` : out.game;
-      const ref = db.collection(`leaderboards/${board}/entries`);
+      const ref = db.collection(boardPath(board));
       const better = await ref.where('score', out.lowerIsBetter ? '<' : '>', out.score).count().get();
       rank = { board, position: better.data().count + 1, eligible: out.eligible };
     }

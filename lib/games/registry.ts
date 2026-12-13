@@ -24,4 +24,18 @@ export const GAMES: GameMeta[] = [
 ];
 
 export const getGame = (id: string) => GAMES.find((g) => g.id === id);
-export const bestKey = (id: GameId) => `pulse.${id}.best`;
+export const bestKey = (id: GameId) => {
+  // Strategy got harder, so the best saved on this device from the easier game is cleared once.
+  if (id === 'strategy' && typeof window !== 'undefined') {
+    try {
+      if (!localStorage.getItem('pulse.strategy.v2')) {
+        localStorage.removeItem('pulse.strategy.best');
+        localStorage.setItem('pulse.strategy.v2', '1');
+      }
+    } catch { /* storage is blocked */ }
+  }
+  return `pulse.${id}.best`;
+};
+
+/** Where a leaderboard is stored. Strategy started a new one when it got harder. */
+export const boardPath = (board: string) => `leaderboards/${board === 'strategy' ? 'strategy-v2' : board}/entries`;
