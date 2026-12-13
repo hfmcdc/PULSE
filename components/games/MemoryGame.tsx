@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { AudioKit } from '@/lib/audio';
+import { ChallengeBanner, ChallengeButton } from '@/components/Challenge';
 import { ServerPanel } from './ui';
 import { useGame } from './useGame';
 import { MAX_LEN, START_LEN, memoryEngine } from '@/lib/games/memory/engine';
@@ -175,6 +176,8 @@ export default function MemoryGame({ mode = 'ranked' }: { mode?: Mode }) {
         </button>
       </div>
 
+      <ChallengeBanner />
+
       {phase === 'intro' && (
         <section className="pop-in mx-auto my-4 max-w-[560px] rounded border border-line bg-ink-900 p-5 sm:my-6 sm:p-6">
           <h1 className="mb-2 font-display text-2xl font-bold leading-tight sm:mb-3 sm:text-3xl">Repeat the sequence</h1>
@@ -239,6 +242,7 @@ export default function MemoryGame({ mode = 'ranked' }: { mode?: Mode }) {
             <div><b className="block font-mono text-[22px] font-medium text-t1">{outcome.avgGap || '-'}</b>Avg tap gap, ms</div>
           </div>
           <ServerPanel s={net.server} />
+          <ChallengeButton score={outcome.score} />
           <div className="flex flex-wrap gap-3">
             <button autoFocus onClick={start} className={`${btn} bg-signal text-ink-950 hover:bg-[#d4ff66]`}>Play again</button>
             <Link href="/" className={`${btn} text-t2 hover:bg-ink-800 hover:text-t1`}>Back to games</Link>

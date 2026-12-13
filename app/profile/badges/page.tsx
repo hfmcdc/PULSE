@@ -6,10 +6,11 @@ import { BadgeShare } from '@/components/BadgeShare';
 import { Footer } from '@/components/Footer';
 import { TopNav } from '@/components/TopNav';
 import { api } from '@/lib/api';
+import { badgeProgress, type PlayerProgress } from '@/lib/badgeProgress';
 import { badgeUrl } from '@/lib/badges';
 import { ACHIEVEMENTS } from '@/lib/server/achievements';
 
-interface Data { user: { displayName: string; achievements: string[] } | null }
+interface Data { user: (PlayerProgress & { displayName: string; achievements: string[] }) | null }
 
 export default function Badges() {
   const { ready, configured, getToken } = useAuth();
@@ -25,7 +26,10 @@ export default function Badges() {
 
   // Stored oldest first, shown newest first.
   const earned = [...(data?.user?.achievements ?? [])].reverse();
-  const locked = ACHIEVEMENTS.filter((a) => !earned.includes(a.id));
+  // The badges closest to being earned come first.
+  const locked = ACHIEVEMENTS.filter((a) => !earned.includes(a.id))
+    .map((a) => ({ ...a, p: badgeProgress(a.id, data?.user ?? {}) }))
+    .sort((a, b) => b.p.have / b.p.need - a.p.have / a.p.need);
 
   return (
     <main className="mx-auto max-w-[1100px] px-4 sm:px-5 pb-8">
@@ -54,6 +58,10 @@ export default function Badges() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={badgeUrl(a.id)} alt={a.name} className="w-full opacity-30 grayscale" />
                 <div className="mt-1 text-xs text-t2">{a.requirement}</div>
+                <div role="progressbar" aria-label={a.name} aria-valuemin={0} aria-valuemax={a.p.need} aria-valuenow={a.p.have} className="mt-2 h-1.5 overflow-hidden rounded bg-ink-700">
+                  <div className="h-full bg-signal" style={{ width: `${(100 * a.p.have) / a.p.need}%` }} />
+                </div>
+                <div className="mt-1 font-mono text-xs">{a.p.label}</div>
               </li>
             ))}
           </ul>

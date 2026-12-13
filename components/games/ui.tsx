@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { BadgeCelebration } from '@/components/BadgeCelebration';
+import { ChallengeBanner, ChallengeButton } from '@/components/Challenge';
 import type { ServerState } from '@/lib/api';
 
 export const btn = 'inline-flex h-10 items-center justify-center rounded px-4 text-sm font-semibold transition-[background-color,transform] duration-100 active:scale-[0.97] sm:h-11 sm:px-5 sm:text-base motion-reduce:active:scale-100';
@@ -16,6 +18,7 @@ export function Shell({ name, hue, muted, onMute, children }: { name: string; hu
         <span className={`font-display text-sm font-bold tracking-[0.08em] sm:text-lg sm:tracking-[0.06em] ${hue}`}>{name}</span>
         <button onClick={onMute} aria-pressed={muted} className={btnGhost}>{muted ? 'Sound off' : 'Sound on'}</button>
       </div>
+      <ChallengeBanner />
       {children}
     </main>
   );
@@ -56,6 +59,7 @@ export function Result({ label, big, unit, delta, facts, onAgain, note, extra }:
       </div>
       {note && <p className="mb-4 text-sm text-t3">{note}</p>}
       {extra}
+      <ChallengeButton score={Number(big)} />
       <div className="flex flex-wrap gap-3">
         <button autoFocus onClick={onAgain} className={btnPrimary}>Play again</button>
         <Link href="/" className={btnGhost}>Back to games</Link>
@@ -93,6 +97,7 @@ export function ServerPanel({ s }: { s: ServerState }) {
         <p className="text-t2">You would rank <span className="font-mono text-t1">#{d.rank.position}</span> on the {board} leaderboard. <a href="/sign-in" className="text-signal underline">Create an account</a> to appear on it.</p>
       )}
       {d.unlocked.length > 0 && <p className="text-t1">Unlocked: {d.unlocked.map((a) => a.name).join(', ')}.</p>}
+      {d.unlocked.length > 0 && <BadgeCelebration ids={d.unlocked.map((a) => a.id)} />}
     </div>
   );
 }
